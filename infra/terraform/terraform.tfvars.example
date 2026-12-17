@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (git-ignored) and fill in. Not secret, but personal.
+admin_cidr   = ""                 # e.g. "203.0.113.7/32" to allow SSH from your IP; "" = SSM only
+ssh_key_name = ""
+budget_email = "you@example.com"
