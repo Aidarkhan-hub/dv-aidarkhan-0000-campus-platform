@@ -1,0 +1,85 @@
+# Only rendered when the variant has clickhouse_required = yes.
+# The app records every write as an event (app/analytics.py); query it with
+# ops/clickhouse-report.sh or the Grafana panel.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: @@PREFIX@@-clickhouse-secrets
+  namespace: @@NS@@
+spec:
+  refreshInterval: 1m
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: @@PREFIX@@-ssm
+  target:
+    name: @@PREFIX@@-clickhouse-secrets
+    creationPolicy: Owner
+    template:
+      data:
+        CLICKHOUSE_PASSWORD: "{{ .password }}"
+        CLICKHOUSE_URL: "clickhouse://analytics:{{ .password | urlquery }}@@@PREFIX@@-clickhouse.@@NS@@.svc.cluster.local:8123/campus"
+  data:
+    - secretKey: password
+      remoteRef:
+        key: @@SSM_PATH@@/clickhouse/password
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: @@PREFIX@@-clickhouse
+  namespace: @@NS@@
+  labels:
+    app.kubernetes.io/name: campus-clickhouse
+spec:
+  serviceName: @@PREFIX@@-clickhouse
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: campus-clickhouse
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: campus-clickhouse
+    spec:
+      nodeSelector:
+        platform/role: data
+      automountServiceAccountToken: false
+      containers:
+        - name: clickhouse
+          image: clickhouse/clickhouse-server:25.8
+          env:
+            - {name: CLICKHOUSE_DB, value: campus}
+            - {name: CLICKHOUSE_USER, value: analytics}
+            - {name: CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT, value: "1"}
+            - name: CLICKHOUSE_PASSWORD
+              valueFrom: {secretKeyRef: {name: @@PREFIX@@-clickhouse-secrets, key: CLICKHOUSE_PASSWORD}}
+          ports:
+            - {name: http, containerPort: 8123}
+          readinessProbe:
+            httpGet: {path: /ping, port: http}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 768Mi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/clickhouse}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: @@PREFIX@@-clickhouse
+  namespace: @@NS@@
+spec:
+  selector:
+    app.kubernetes.io/name: campus-clickhouse
+  ports:
+    - {name: http, port: 8123, targetPort: http}

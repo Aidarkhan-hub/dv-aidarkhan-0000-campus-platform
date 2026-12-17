@@ -1,0 +1,35 @@
+# ClusterIP only: the database is never exposed outside the cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: @@PREFIX@@-db
+  namespace: @@NS@@
+  labels:
+    app.kubernetes.io/name: campus-db
+    app.kubernetes.io/instance: @@PREFIX@@
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: campus-db
+    app.kubernetes.io/instance: @@PREFIX@@
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: mysql
+    - name: metrics
+      port: 9104
+      targetPort: metrics
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: @@PREFIX@@-db-hl
+  namespace: @@NS@@
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: campus-db
+    app.kubernetes.io/instance: @@PREFIX@@
+  ports:
+    - name: mysql
+      port: 3306
