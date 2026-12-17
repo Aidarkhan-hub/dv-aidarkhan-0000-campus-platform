@@ -63,6 +63,8 @@ UNIT
 }
 
 server() {
+  # Pod/Service CIDRs must not overlap the VPC (10.X.0.0/16). k3s defaults are
+  # 10.42.0.0/16 and 10.43.0.0/16, which collide with e.g. vpc_cidr 10.42.0.0/16.
   setup_nat
   install_awscli
   log "installing k3s $K3S_VERSION (server)"
@@ -71,6 +73,8 @@ server() {
     --node-label "$NODE_LABELS" \
     --write-kubeconfig-mode 0600 \
     --secrets-encryption \
+    --cluster-cidr 172.20.0.0/16 \
+    --service-cidr 172.21.0.0/16 \
     --kube-apiserver-arg=audit-log-path=/var/log/k3s-audit.log \
     --kube-apiserver-arg=audit-log-maxage=7
   until [[ -s /var/lib/rancher/k3s/server/node-token ]]; do sleep 2; done
