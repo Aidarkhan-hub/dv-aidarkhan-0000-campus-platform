@@ -51,6 +51,8 @@ spec:
       fullnameOverride: @@PREFIX@@-node-exporter
     grafana:
       fullnameOverride: @@PREFIX@@-grafana
+      serviceMonitor:
+        path: /grafana/metrics   # Grafana serves everything under /grafana (serve_from_sub_path)
       admin:
         existingSecret: @@PREFIX@@-grafana-secrets
         userKey: admin-user

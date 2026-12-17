@@ -52,6 +52,8 @@ spec:
       fullnameOverride: dv-aidarkhan-0000-node-exporter
     grafana:
       fullnameOverride: dv-aidarkhan-0000-grafana
+      serviceMonitor:
+        path: /grafana/metrics   # Grafana serves everything under /grafana (serve_from_sub_path)
       admin:
         existingSecret: dv-aidarkhan-0000-grafana-secrets
         userKey: admin-user
