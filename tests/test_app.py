@@ -86,3 +86,33 @@ def test_secrets_from_files(tmp_path, monkeypatch):
     assert s.secret_key == GOOD_KEY
     assert s.db_url == "postgresql+psycopg://app_rw:p%40ss%2Fword@db:5432/campus"
     assert s.db_engine == "postgresql"
+
+
+def test_password_policy_symbol_optional():
+    assert check_password("Abcdefghijk1mn", 14, require_symbol=False)["ok"] is True
+    assert check_password("Abcdefghijk1mn", 14, require_symbol=True)["ok"] is False
+    assert check_password("Abcdefghij1m!", 14)["ok"] is False  # 13 chars
+
+
+def test_chaos_disabled_by_default(client):
+    assert client.get("/api/chaos").status_code == 404
+
+
+def test_chaos_enabled(tmp_path, monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", GOOD_KEY)
+    monkeypatch.setenv("DB_URL", "sqlite://")
+    monkeypatch.setenv("BUCKET", str(tmp_path / "u"))
+    monkeypatch.setenv("CHAOS_ENABLED", "yes")
+    with TestClient(create_app()) as c:
+        assert c.get("/api/chaos?status=503").status_code == 503
+        assert c.get("/api/chaos?status=200&delay_ms=10").status_code == 200
+
+
+def test_item_noun_on_home(tmp_path, monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", GOOD_KEY)
+    monkeypatch.setenv("DB_URL", "sqlite://")
+    monkeypatch.setenv("BUCKET", str(tmp_path / "u"))
+    monkeypatch.setenv("ITEM_NOUN", "Book")
+    with TestClient(create_app()) as c:
+        assert "Book" in c.get("/").text
+        assert c.get("/info").json()["item_noun"] == "Book"
