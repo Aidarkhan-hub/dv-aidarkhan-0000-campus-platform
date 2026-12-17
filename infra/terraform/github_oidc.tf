@@ -14,6 +14,12 @@ data "aws_iam_openid_connect_provider" "github" {
 }
 
 locals {
+  github_owner     = split("/", var.github_repo)[0]
+  github_repo_name = split("/", var.github_repo)[1]
+  github_sub_repos = [
+    var.github_repo,
+    "${local.github_owner}@*/${local.github_repo_name}@*",
+  ]
   github_oidc_arn = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
 }
 
@@ -33,12 +39,16 @@ data "aws_iam_policy_document" "github_assume" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values = [
-        "repo:${var.github_repo}:ref:refs/heads/main",
-        "repo:${var.github_repo}:ref:refs/tags/v*",
-        "repo:${var.github_repo}:environment:staging",
-        "repo:${var.github_repo}:environment:production",
-      ]
+      # GitHub now puts immutable IDs into "sub" (repo:owner@<id>/name@<id>:...);
+      # both the classic and the ID form are accepted.
+      values = flatten([
+        for r in local.github_sub_repos : [
+          "repo:${r}:ref:refs/heads/main",
+          "repo:${r}:ref:refs/tags/v*",
+          "repo:${r}:environment:staging",
+          "repo:${r}:environment:production",
+        ]
+      ])
     }
   }
 }
