@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - alert-rules.yaml
+  - servicemonitors.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    grafana_dashboard: "1"
+configMapGenerator:
+  # Grafana's sidecar loads every ConfigMap with label grafana_dashboard=1
+  - name: @@PREFIX@@-dashboard-campus
+    namespace: @@NS_MON@@
+    files:
+      - dashboards/campus-platform.json

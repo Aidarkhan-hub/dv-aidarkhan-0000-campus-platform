@@ -1,0 +1,30 @@
+# Scrape targets. They live here (not next to the app/DB) because they need the
+# Prometheus Operator CRDs installed by kube-prometheus-stack.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: @@PREFIX@@-app
+  namespace: @@NS@@
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: campus-app
+      app.kubernetes.io/instance: @@PREFIX@@
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: @@PREFIX@@-db
+  namespace: @@NS@@
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: campus-db
+      app.kubernetes.io/instance: @@PREFIX@@
+  endpoints:
+    - port: metrics
+      interval: 30s

@@ -1,0 +1,81 @@
+# Variant thresholds: 5xx error rate > @@ALERT_ERROR_RATE_PCT@@ %, p95 latency > @@ALERT_P95_MS@@ ms.
+# Drill: ops/alert-drill.sh (calls /api/chaos to produce 5xx or slow requests).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: @@PREFIX@@-alerts
+  namespace: @@NS_MON@@
+spec:
+  groups:
+    - name: @@PREFIX@@-app
+      rules:
+        - alert: AppHighErrorRate
+          expr: |
+            100 * sum(rate(http_requests_total{namespace="@@NS@@", status=~"5.."}[5m]))
+              / clamp_min(sum(rate(http_requests_total{namespace="@@NS@@"}[5m])), 0.0001)
+              > @@ALERT_ERROR_RATE_PCT@@
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "5xx error rate above @@ALERT_ERROR_RATE_PCT@@% ({{ $value | printf \"%.1f\" }}%)"
+            runbook: "README.md#troubleshooting"
+        - alert: AppHighLatencyP95
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le) (rate(http_request_duration_seconds_bucket{namespace="@@NS@@", route!="/metrics"}[5m]))
+            ) > @@ALERT_P95_SECONDS@@
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "p95 latency above @@ALERT_P95_MS@@ ms ({{ $value | humanizeDuration }})"
+        - alert: AppPodRestarting
+          expr: increase(kube_pod_container_status_restarts_total{namespace="@@NS@@"}[15m]) > 2
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.pod }} restarted more than twice in 15 minutes"
+        - alert: AppNoReplicasAvailable
+          expr: kube_deployment_status_replicas_available{namespace="@@NS@@", deployment="@@PREFIX@@-app"} < 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "No ready replicas of @@PREFIX@@-app"
+    - name: @@PREFIX@@-database
+      rules:
+        - alert: DatabaseDown
+          expr: |
+            (max(db_up{namespace="@@NS@@"}) == 0)
+            or (max(@@DB_UP_METRIC@@{namespace="@@NS@@"}) == 0)
+            or absent(@@DB_UP_METRIC@@{namespace="@@NS@@"})
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "@@DB_ENGINE@@ is down or not scraped"
+        - alert: DatabaseBackupMissing
+          expr: time() - kube_cronjob_status_last_successful_time{namespace="@@NS@@", cronjob="@@PREFIX@@-db-backup"} > 26 * 3600
+          labels:
+            severity: warning
+          annotations:
+            summary: "No successful database backup in the last 26 hours"
+    - name: @@PREFIX@@-nodes
+      rules:
+        - alert: NodeDiskAlmostFull
+          expr: |
+            100 * (1 - node_filesystem_avail_bytes{mountpoint="/", fstype!~"tmpfs|overlay"}
+                     / node_filesystem_size_bytes{mountpoint="/", fstype!~"tmpfs|overlay"}) > 85
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Disk on {{ $labels.instance }} is {{ $value | printf \"%.0f\" }}% full"
+        - alert: NodeHighMemory
+          expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 90
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Memory on {{ $labels.instance }} above 90%"

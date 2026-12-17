@@ -8,6 +8,7 @@ resources:
   - secrets
   - app
   - db-postgresql
+  - monitoring
 images:
   - name: campus-app
     newName: dv-aidarkhan-0000-campus-app
