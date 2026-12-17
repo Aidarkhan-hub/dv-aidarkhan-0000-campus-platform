@@ -1,5 +1,6 @@
 """campus-app HTTP API (FastAPI)."""
 
+import asyncio
 import html
 import logging
 import socket
@@ -108,6 +109,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             f"<!doctype html><title>{html.escape(settings.app_name)}</title>"
             f"<h1>{html.escape(settings.app_name)}</h1>"
             f"<p>Owner: <b>{html.escape(settings.app_owner)}</b></p>"
+            f"<p>Catalogue of: <b>{html.escape(settings.item_noun)}</b> records (<code>/api/items</code>)</p>"
             f"<p>Version {html.escape(settings.app_version)} · served by {html.escape(HOSTNAME)}</p>"
         )
 
@@ -122,6 +124,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "db_engine": settings.db_engine,
             "storage_backend": settings.storage_backend,
             "analytics": app.state.analytics.enabled,
+            "item_noun": settings.item_noun,
         }
 
     @app.get("/healthz")
@@ -212,7 +215,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/admin/check-password")
     def password_policy(body: PasswordIn):
-        return check_password(body.password, settings.password_min_length)
+        return check_password(body.password, settings.password_min_length, settings.password_require_symbol)
+
+    @app.get("/api/chaos")
+    async def chaos(status: int = Query(500, ge=200, le=599), delay_ms: int = Query(0, ge=0, le=5000)):
+        """Fault injection for alert drills. Disabled (404) unless CHAOS_ENABLED=yes."""
+        if not settings.chaos_enabled:
+            raise HTTPException(404, "not found")
+        if delay_ms:
+            await asyncio.sleep(delay_ms / 1000)
+        return JSONResponse({"chaos": True, "status": status, "delay_ms": delay_ms}, status_code=status)
 
     return app
 
