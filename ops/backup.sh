@@ -50,6 +50,18 @@ do_dump() {
   local ts file
   ts="$(date -u +%Y%m%dT%H%M%SZ)"
   file="$dir/${DB_NAME}-${ts}.${ext}"
+  # A fresh pod can be refused for a few seconds until the NetworkPolicy
+  # controller learns its IP: wait for the database instead of failing at once.
+  local i
+  for i in $(seq 1 24); do
+    if [[ "$DB_ENGINE" == postgresql ]]; then
+      pg_isready -q -h "$DB_HOST" -p "${DB_PORT:-5432}" && break
+    else
+      MYSQL_PWD="$DB_PASSWORD" mysqladmin ping -h "$DB_HOST" -P "${DB_PORT:-3306}" -u "$DB_USER" --silent && break
+    fi
+    log "database not reachable yet (attempt $i/24), retrying in 5 s"
+    sleep 5
+  done
   log "dumping $DB_ENGINE database $DB_NAME from $DB_HOST as $DB_USER"
   if [[ "$DB_ENGINE" == postgresql ]]; then
     PGPASSWORD="$DB_PASSWORD" pg_dump -h "$DB_HOST" -p "${DB_PORT:-5432}" -U "$DB_USER" \
