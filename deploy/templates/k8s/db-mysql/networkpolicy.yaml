@@ -1,0 +1,30 @@
+# Only the app, the backup job and Grafana (app_ro) may talk to the database;
+# only the monitoring namespace may scrape the exporter.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: @@PREFIX@@-db
+  namespace: @@NS@@
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: campus-db
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values: ["campus-app", "campus-db-backup"]
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: @@NS_MON@@
+      ports:
+        - port: 3306
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: @@NS_MON@@
+      ports:
+        - port: 9104
