@@ -35,14 +35,14 @@ sync_platform   # charts added in later PRs reach the running cluster too
 "$REPO_DIR/ops/ecr-refresh.sh"
 
 # A throw-away overlay pins the image and the version shown on /info.
-overlay="$REPO_DIR/k8s/.deploy"
+overlay="$REPO_DIR/.deploy"  # outside k8s/: a base may not contain its overlay
 rm -rf "$overlay"; mkdir -p "$overlay"
 trap 'rm -rf "$overlay"' EXIT
 cat > "$overlay/kustomization.yaml" <<YAML
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ..
+  - ../k8s
 images:
   - name: ${PREFIX}-campus-app
     newName: ${repo_url}
