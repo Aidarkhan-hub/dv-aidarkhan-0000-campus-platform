@@ -1,0 +1,50 @@
+# Documented rollback in ONE workflow run:
+#   Actions -> rollback -> Run workflow
+#     tag empty  -> `kubectl rollout undo` (previous ReplicaSet)
+#     tag v1.2.0 -> redeploy that image tag
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag to roll back to (e.g. v1.1.0 or a 12-char SHA). Empty = rollout undo."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v6
+      - id: meta
+        run: |
+          set -a; . ./variant.env; set +a
+          echo "region=${AWS_REGION}" >> "$GITHUB_OUTPUT"
+          echo "path=/${RESOURCE_PREFIX}" >> "$GITHUB_OUTPUT"
+      - name: validate input
+        env:
+          TAG: ${{ inputs.tag }}
+        run: '[[ -z "$TAG" || "$TAG" =~ ^[A-Za-z0-9._-]{1,128}$ ]] || { echo "invalid tag"; exit 1; }'
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ steps.meta.outputs.region }}
+      - name: roll back
+        env:
+          TAG: ${{ inputs.tag }}
+        run: scripts/ssm-run.sh "/opt/platform/ops/rollback.sh $TAG"
+      - name: record the deployed tag
+        if: inputs.tag != ''
+        env:
+          TAG: ${{ inputs.tag }}
+        run: aws ssm put-parameter --name "${{ steps.meta.outputs.path }}/deploy/current_tag" --type String --overwrite --value "$TAG" >/dev/null

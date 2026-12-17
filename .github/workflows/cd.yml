@@ -1,0 +1,78 @@
+# CD on merge to main: build -> push to ECR (tag = git SHA) -> deploy to the
+# cluster (GitHub Environment "staging") -> smoke test. No long-lived AWS keys:
+# GitHub OIDC -> IAM role (infra/terraform/github_oidc.tf).
+name: cd
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # OIDC
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: meta
+        run: |
+          set -a; . ./variant.env; set +a
+          echo "tag=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+          echo "repo=${RESOURCE_PREFIX}-campus-app" >> "$GITHUB_OUTPUT"
+          echo "region=${AWS_REGION}" >> "$GITHUB_OUTPUT"
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ steps.meta.outputs.region }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: build and push (git SHA tag, never latest)
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ steps.meta.outputs.repo }}:${{ steps.meta.outputs.tag }}
+        run: |
+          if aws ecr describe-images --repository-name "${{ steps.meta.outputs.repo }}" \
+               --image-ids imageTag="${{ steps.meta.outputs.tag }}" >/dev/null 2>&1; then
+            echo "image $IMAGE already exists (immutable tags) - skipping build"; exit 0
+          fi
+          docker build --build-arg GIT_SHA=${{ github.sha }} -t "$IMAGE" .
+          docker push "$IMAGE"
+          digest=$(aws ecr describe-images --repository-name "${{ steps.meta.outputs.repo }}" \
+            --image-ids imageTag="${{ steps.meta.outputs.tag }}" --query 'imageDetails[0].imageDigest' --output text)
+          echo "pushed $IMAGE ($digest)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: build-push
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: meta
+        run: |
+          set -a; . ./variant.env; set +a
+          echo "region=${AWS_REGION}" >> "$GITHUB_OUTPUT"
+          echo "path=/${RESOURCE_PREFIX}" >> "$GITHUB_OUTPUT"
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ steps.meta.outputs.region }}
+      - name: deploy via SSM Run Command (ops/deploy.sh)
+        run: scripts/ssm-run.sh "/opt/platform/ops/deploy.sh -r ${{ github.sha }} ${{ needs.build-push.outputs.tag }}"
+      - name: record the deployed tag (a rebuilt cluster redeploys it)
+        run: |
+          aws ssm put-parameter --name "${{ steps.meta.outputs.path }}/deploy/current_tag" \
+            --type String --overwrite --value "${{ needs.build-push.outputs.tag }}" >/dev/null
+      - name: smoke test
+        if: vars.APP_URL != ''
+        run: ops/healthcheck.sh -t 10 "${{ vars.APP_URL }}"

@@ -1,0 +1,101 @@
+# Release on tag v*: promote the already-tested SHA image to the semver tag
+# (same digest), deploy it to "production" (GitHub Environment with required
+# reviewers = manual approval) and publish a GitHub Release from CHANGELOG.md.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write  # create the GitHub Release
+  id-token: write  # OIDC
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  promote-image:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: meta
+        run: |
+          set -a; . ./variant.env; set +a
+          echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          echo "sha=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+          echo "repo=${RESOURCE_PREFIX}-campus-app" >> "$GITHUB_OUTPUT"
+          echo "region=${AWS_REGION}" >> "$GITHUB_OUTPUT"
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ steps.meta.outputs.region }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: tag the SHA image with the semver tag (no rebuild)
+        env:
+          REPO: ${{ steps.meta.outputs.repo }}
+          SHA: ${{ steps.meta.outputs.sha }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          if aws ecr describe-images --repository-name "$REPO" --image-ids imageTag="$VERSION" >/dev/null 2>&1; then
+            echo "$VERSION already in ECR"; exit 0
+          fi
+          manifest=$(aws ecr batch-get-image --repository-name "$REPO" --image-ids imageTag="$SHA" \
+            --query 'images[0].imageManifest' --output text)
+          if [[ -z "$manifest" || "$manifest" == None ]]; then
+            echo "SHA image not found - building it"
+            docker build --build-arg GIT_SHA=${{ github.sha }} -t "$REGISTRY/$REPO:$SHA" .
+            docker push "$REGISTRY/$REPO:$SHA"
+            manifest=$(aws ecr batch-get-image --repository-name "$REPO" --image-ids imageTag="$SHA" \
+              --query 'images[0].imageManifest' --output text)
+          fi
+          aws ecr put-image --repository-name "$REPO" --image-tag "$VERSION" --image-manifest "$manifest" >/dev/null
+          aws ecr describe-images --repository-name "$REPO" --image-ids imageTag="$VERSION" \
+            --query 'imageDetails[0].[imageTags, imageDigest]' --output text | tee -a "$GITHUB_STEP_SUMMARY"
+
+  deploy-production:
+    needs: promote-image
+    runs-on: ubuntu-latest
+    environment:
+      name: production   # Settings -> Environments -> production -> Required reviewers
+      url: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: meta
+        run: |
+          set -a; . ./variant.env; set +a
+          echo "region=${AWS_REGION}" >> "$GITHUB_OUTPUT"
+          echo "path=/${RESOURCE_PREFIX}" >> "$GITHUB_OUTPUT"
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ steps.meta.outputs.region }}
+      - name: deploy ${{ needs.promote-image.outputs.version }}
+        run: scripts/ssm-run.sh "/opt/platform/ops/deploy.sh -r ${{ github.sha }} ${{ needs.promote-image.outputs.version }}"
+      - name: record the deployed tag
+        run: |
+          aws ssm put-parameter --name "${{ steps.meta.outputs.path }}/deploy/current_tag" \
+            --type String --overwrite --value "${{ needs.promote-image.outputs.version }}" >/dev/null
+      - name: smoke test
+        if: vars.APP_URL != ''
+        run: ops/healthcheck.sh -t 10 "${{ vars.APP_URL }}"
+
+  github-release:
+    needs: deploy-production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: release notes from CHANGELOG.md
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          [[ -s notes.md ]] || echo "See CHANGELOG.md" > notes.md
+      - name: create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
