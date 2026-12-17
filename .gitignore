@@ -26,7 +26,7 @@ terraform.tfvars
 backend.hcl
 crash.log
 # throw-away overlay written by ops/deploy.sh on the server
-k8s/.deploy/
+.deploy/
 # kubeconfigs and cloud credentials
 kubeconfig*
 *.kubeconfig
