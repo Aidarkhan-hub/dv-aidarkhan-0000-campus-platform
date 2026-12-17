@@ -1,6 +1,9 @@
 .env
 *.env
 !.env.example
+# not secret: the variant and the rendered CI policy are meant to be public
+!variant.env
+!ci/password-policy.env
 .venv/
 venv/
 __pycache__/
@@ -18,3 +21,16 @@ data/
 # keys
 *.pem
 *.key
+.terraform.lock.hcl.bak
+terraform.tfvars
+backend.hcl
+crash.log
+# throw-away overlay written by ops/deploy.sh on the server
+k8s/.deploy/
+# kubeconfigs and cloud credentials
+kubeconfig*
+*.kubeconfig
+.aws/
+credentials
+*.p12
+id_rsa*

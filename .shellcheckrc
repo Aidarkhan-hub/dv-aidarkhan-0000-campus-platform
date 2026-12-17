@@ -1,0 +1,3 @@
+# SC2016: single-quoted "$VAR" is intentional in kubectl exec -- bash -c '...'
+# (it must expand INSIDE the pod, where the secret env var lives, not on the host).
+disable=SC2016

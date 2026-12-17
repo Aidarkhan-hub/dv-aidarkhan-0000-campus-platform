@@ -1,0 +1,15 @@
+# Accepted exceptions for the Trivy gates (image + IaC). Each one has a reason
+# and is scoped to the smallest set of files. Reviewed 2026-12.
+misconfigurations:
+  - id: AWS-0132
+    paths: ["infra/terraform/s3.tf"]
+    statement: >-
+      S3 buckets use SSE-S3 (AES256), not a customer-managed KMS key. A CMK costs
+      $1/month per key plus API calls; the buckets are private (public access block +
+      TLS-only bucket policy). Revisit for real production data.
+  - id: KSV-0109
+    paths: ["k8s/app/configmap.yaml"]
+    statement: >-
+      False positive: keys PASSWORD_MIN_LENGTH / PASSWORD_REQUIRE_SYMBOL are policy
+      settings, and DB_URL only holds the ${DB_PASSWORD} placeholder. The real
+      password is mounted from the External Secret as a file.
