@@ -29,6 +29,10 @@ repo_url="$(ssm_get "$SSM_PATH/deploy/ecr_repository")"
 cd "$REPO_DIR"
 git fetch --quiet --tags origin
 git checkout --quiet --detach "$ref"
+# the checkout may have replaced this very script: restart once with the new version
+if [[ -z "${DEPLOY_REEXEC:-}" ]]; then
+  DEPLOY_REEXEC=1 exec "$REPO_DIR/ops/deploy.sh" -r "$ref" "$tag"
+fi
 log "manifests at $(git rev-parse --short HEAD), image $repo_url:$tag"
 
 sync_platform   # charts added in later PRs reach the running cluster too
