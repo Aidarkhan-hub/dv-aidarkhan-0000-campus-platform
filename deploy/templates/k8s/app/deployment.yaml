@@ -1,0 +1,117 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: @@PREFIX@@-app
+  namespace: @@NS@@
+  labels: &labels
+    app.kubernetes.io/name: campus-app
+    app.kubernetes.io/instance: @@PREFIX@@
+    app.kubernetes.io/component: api
+spec:
+  replicas: 2
+  revisionHistoryLimit: 10
+  minReadySeconds: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0 # never go below the current capacity -> zero failed requests
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: campus-app
+      app.kubernetes.io/instance: @@PREFIX@@
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      serviceAccountName: @@PREFIX@@-app
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: @@PREFIX@@-ecr-pull
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: campus-app
+      containers:
+        - name: app
+          image: campus-app # pinned to <ECR>:<git-sha|semver> by kustomize / ops/deploy.sh
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: @@PREFIX@@-app-config
+          env:
+            - name: SECRET_KEY_FILE
+              value: /run/secrets/app/SECRET_KEY
+            - name: DB_PASSWORD_FILE
+              value: /run/secrets/app/DB_PASSWORD
+            - name: CLICKHOUSE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: @@PREFIX@@-clickhouse-secrets
+                  key: CLICKHOUSE_URL
+                  optional: true # only exists when clickhouse_required = yes
+          volumeMounts:
+            - name: app-secrets
+              mountPath: /run/secrets/app
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 2
+          lifecycle:
+            preStop:
+              # keep serving while Traefik removes this pod from its endpoints
+              exec:
+                command: ["python", "-c", "import time; time.sleep(8)"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: app-secrets
+          secret:
+            secretName: @@PREFIX@@-app-secrets
+            defaultMode: 0400
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

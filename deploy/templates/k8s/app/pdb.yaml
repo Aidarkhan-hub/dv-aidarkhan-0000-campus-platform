@@ -1,0 +1,11 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: @@PREFIX@@-app
+  namespace: @@NS@@
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: campus-app
+      app.kubernetes.io/instance: @@PREFIX@@

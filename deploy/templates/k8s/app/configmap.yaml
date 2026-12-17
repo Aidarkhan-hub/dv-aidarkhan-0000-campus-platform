@@ -1,0 +1,21 @@
+# Non-secret configuration (12-factor). Secrets are in @@PREFIX@@-app-secrets.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: @@PREFIX@@-app-config
+  namespace: @@NS@@
+data:
+  APP_NAME: "@@THEME@@"
+  ITEM_NOUN: "@@ITEM_NOUN@@"
+  APP_OWNER: "@@STUDENT_NAME@@"
+  # ${DB_PASSWORD} is filled in by the app from DB_PASSWORD_FILE (URL-encoded)
+  DB_URL: "@@DB_URL@@"
+  STORAGE_BACKEND: s3
+  BUCKET: "@@FILES_BUCKET@@"
+  AWS_DEFAULT_REGION: "@@AWS_REGION@@"
+  LOG_LEVEL: INFO
+  LOG_FORMAT: json
+  PASSWORD_MIN_LENGTH: "@@PASSWORD_MIN_LENGTH@@"
+  PASSWORD_REQUIRE_SYMBOL: "@@PASSWORD_REQUIRE_SYMBOL@@"
+  # /api/chaos for alert drills (returns a chosen status / delay, touches nothing)
+  CHAOS_ENABLED: "yes"
