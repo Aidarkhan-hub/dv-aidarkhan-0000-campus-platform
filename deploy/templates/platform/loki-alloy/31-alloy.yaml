@@ -1,0 +1,68 @@
+# Grafana Alloy tails every pod's stdout through the Kubernetes API and ships it
+# to Loki. The app's JSON lines are parsed at query time: {..} | json | request_id="..."
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: @@PREFIX@@-alloy
+  namespace: kube-system
+spec:
+  repo: https://grafana.github.io/helm-charts
+  chart: alloy
+  version: 1.17.0
+  targetNamespace: @@NS_LOG@@
+  createNamespace: true
+  valuesContent: |-
+    fullnameOverride: @@PREFIX@@-alloy
+    controller:
+      type: deployment
+      replicas: 1
+    alloy:
+      resources:
+        requests: {cpu: 20m, memory: 96Mi}
+        limits: {memory: 256Mi}
+      configMap:
+        content: |
+          discovery.kubernetes "pods" {
+            role = "pod"
+          }
+          discovery.relabel "pods" {
+            targets = discovery.kubernetes.pods.targets
+            rule {
+              source_labels = ["__meta_kubernetes_namespace"]
+              target_label  = "namespace"
+            }
+            rule {
+              source_labels = ["__meta_kubernetes_pod_name"]
+              target_label  = "pod"
+            }
+            rule {
+              source_labels = ["__meta_kubernetes_pod_container_name"]
+              target_label  = "container"
+            }
+            rule {
+              source_labels = ["__meta_kubernetes_pod_node_name"]
+              target_label  = "node"
+            }
+            rule {
+              source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+              target_label  = "app"
+            }
+          }
+          loki.source.kubernetes "pods" {
+            targets    = discovery.relabel.pods.output
+            forward_to = [loki.process.app.receiver]
+          }
+          loki.process "app" {
+            stage.json {
+              expressions = { level = "level" }
+            }
+            stage.labels {
+              values = { level = "" }
+            }
+            forward_to = [loki.write.default.receiver]
+          }
+          loki.write "default" {
+            endpoint {
+              url = "http://@@PREFIX@@-loki.@@NS_LOG@@.svc.cluster.local:3100/loki/api/v1/push"
+            }
+          }
