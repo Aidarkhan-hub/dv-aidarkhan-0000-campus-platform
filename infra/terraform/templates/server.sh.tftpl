@@ -1,0 +1,25 @@
+#!/bin/bash
+# cloud-init user data for the k3s SERVER - rendered by Terraform (compute.tf).
+# Kept tiny on purpose: it writes the node's settings and hands over to
+# ops/bootstrap-node.sh from the repository, so the logic is reviewed in git.
+set -euo pipefail
+exec > >(tee -a /var/log/platform-bootstrap.log) 2>&1
+
+cat > /etc/platform.env <<ENV
+PREFIX=${prefix}
+AWS_REGION=${region}
+AWS_DEFAULT_REGION=${region}
+SSM_PATH=${ssm_path}
+K3S_VERSION=${k3s_version}
+GITHUB_REPO=${github_repo}
+PRIVATE_SUBNET_CIDR=${private_subnet_cidr}
+NODE_LABELS=${node_labels}
+NODE_NAME=${prefix}-server
+ENV
+chmod 0644 /etc/platform.env
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y git jq curl unzip ca-certificates
+git clone --depth 50 "https://github.com/${github_repo}.git" /opt/platform
+/opt/platform/ops/bootstrap-node.sh server

@@ -1,0 +1,26 @@
+#!/bin/bash
+# cloud-init user data for a k3s AGENT in the private subnet - rendered by Terraform.
+set -euo pipefail
+exec > >(tee -a /var/log/platform-bootstrap.log) 2>&1
+
+cat > /etc/platform.env <<ENV
+PREFIX=${prefix}
+AWS_REGION=${region}
+AWS_DEFAULT_REGION=${region}
+SSM_PATH=${ssm_path}
+K3S_VERSION=${k3s_version}
+SERVER_IP=${server_ip}
+NODE_LABELS=${node_labels}
+NODE_NAME=${node_name}
+ENV
+chmod 0644 /etc/platform.env
+
+# Egress goes through the NAT on the server; wait until it works.
+until curl -fsS --max-time 5 https://get.k3s.io >/dev/null; do echo "waiting for NAT..."; sleep 10; done
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y jq curl unzip ca-certificates
+curl -fsSL "https://raw.githubusercontent.com/${github_repo}/main/ops/bootstrap-node.sh" -o /usr/local/sbin/bootstrap-node.sh
+chmod 0755 /usr/local/sbin/bootstrap-node.sh
+/usr/local/sbin/bootstrap-node.sh agent
