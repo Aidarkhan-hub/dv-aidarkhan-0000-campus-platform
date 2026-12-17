@@ -73,7 +73,7 @@ variable "k3s_version" {
 variable "server_instance_type" {
   description = "k3s server (control plane, ingress, monitoring, logging)."
   type        = string
-  default     = "t3.medium"
+  default     = "m7i-flex.large" # free-tier eligible on the AWS Free plan (8 GiB)
 }
 
 variable "agent_instance_type" {
