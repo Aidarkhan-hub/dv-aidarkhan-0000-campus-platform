@@ -19,7 +19,7 @@ pod logs in one place, a way to follow one `request_id`, and a retention period.
 - `request_id` is **not** a label (high cardinality). It is parsed at query time:
 
   ```logql
-  {namespace="dv-aidarkhan-0000", container="app"} | json | request_id="<id>"
+  {namespace="dv-aidarkhan-doyanbay-1102", container="app"} | json | request_id="<id>"
   ```
 
   The app returns the id in the `x-request-id` response header, and a client may

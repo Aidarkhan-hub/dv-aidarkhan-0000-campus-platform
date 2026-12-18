@@ -4,13 +4,13 @@
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: dv-aidarkhan-0000-app
-  namespace: dv-aidarkhan-0000
+  name: dv-aidarkhan-doyanbay-1102-app
+  namespace: dv-aidarkhan-doyanbay-1102
 spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: campus-app
-      app.kubernetes.io/instance: dv-aidarkhan-0000
+      app.kubernetes.io/instance: dv-aidarkhan-doyanbay-1102
   endpoints:
     - port: http
       path: /metrics
@@ -19,13 +19,13 @@ spec:
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: dv-aidarkhan-0000-db
-  namespace: dv-aidarkhan-0000
+  name: dv-aidarkhan-doyanbay-1102-db
+  namespace: dv-aidarkhan-doyanbay-1102
 spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: campus-db
-      app.kubernetes.io/instance: dv-aidarkhan-0000
+      app.kubernetes.io/instance: dv-aidarkhan-doyanbay-1102
   endpoints:
     - port: metrics
       interval: 30s

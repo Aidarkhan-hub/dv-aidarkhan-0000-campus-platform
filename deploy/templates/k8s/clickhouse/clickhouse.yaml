@@ -44,6 +44,13 @@ spec:
       nodeSelector:
         platform/role: data
       automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101 # clickhouse user in the official image
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: clickhouse
           image: clickhouse/clickhouse-server:25.8
@@ -61,8 +68,20 @@ spec:
           resources:
             requests: {cpu: 100m, memory: 256Mi}
             limits: {cpu: "1", memory: 768Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
           volumeMounts:
             - {name: data, mountPath: /var/lib/clickhouse}
+            # writable paths the entrypoint/server need with a read-only root fs
+            - {name: users-d, mountPath: /etc/clickhouse-server/users.d}
+            - {name: logs, mountPath: /var/log/clickhouse-server}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: users-d, emptyDir: {}}
+        - {name: logs, emptyDir: {}}
+        - {name: tmp, emptyDir: {}}
   volumeClaimTemplates:
     - metadata:
         name: data

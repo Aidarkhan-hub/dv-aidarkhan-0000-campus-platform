@@ -79,7 +79,7 @@ variable "server_instance_type" {
 variable "agent_instance_type" {
   description = "k3s agent in the private subnet (database, app replicas)."
   type        = string
-  default     = "t3.small"
+  default     = "c7i-flex.large"
 }
 
 variable "admin_cidr" {

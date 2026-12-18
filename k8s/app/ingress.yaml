@@ -3,8 +3,8 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: dv-aidarkhan-0000-app
-  namespace: dv-aidarkhan-0000
+  name: dv-aidarkhan-doyanbay-1102-app
+  namespace: dv-aidarkhan-doyanbay-1102
 spec:
   ingressClassName: traefik
   rules:
@@ -14,6 +14,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: dv-aidarkhan-0000-app
+                name: dv-aidarkhan-doyanbay-1102-app
                 port:
                   name: http

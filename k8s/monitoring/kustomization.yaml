@@ -10,7 +10,7 @@ generatorOptions:
     grafana_dashboard: "1"
 configMapGenerator:
   # Grafana's sidecar loads every ConfigMap with label grafana_dashboard=1
-  - name: dv-aidarkhan-0000-dashboard-campus
-    namespace: dv-aidarkhan-0000-monitoring
+  - name: dv-aidarkhan-doyanbay-1102-dashboard-campus
+    namespace: dv-aidarkhan-doyanbay-1102-monitoring
     files:
       - dashboards/campus-platform.json

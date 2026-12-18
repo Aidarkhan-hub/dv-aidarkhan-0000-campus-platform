@@ -2,22 +2,22 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: dv-aidarkhan-0000
+  name: dv-aidarkhan-doyanbay-1102
   labels:
-    platform/owner: dv-aidarkhan-0000
+    platform/owner: dv-aidarkhan-doyanbay-1102
     pod-security.kubernetes.io/enforce: baseline
     pod-security.kubernetes.io/warn: restricted
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: dv-aidarkhan-0000-monitoring
+  name: dv-aidarkhan-doyanbay-1102-monitoring
   labels:
-    platform/owner: dv-aidarkhan-0000
+    platform/owner: dv-aidarkhan-doyanbay-1102
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: dv-aidarkhan-0000-logging
+  name: dv-aidarkhan-doyanbay-1102-logging
   labels:
-    platform/owner: dv-aidarkhan-0000
+    platform/owner: dv-aidarkhan-doyanbay-1102
