@@ -3,13 +3,20 @@
 # the cluster -> (DB passwords) ALTER the role -> rolling restart -> health check.
 # Run ON THE SERVER.
 #
-# Usage: rotate-secret.sh app_rw|app_ro|admin|secret_key|grafana
+# Usage: rotate-secret.sh [--from-ssm] app_rw|app_ro|admin|secret_key|grafana
+#   --from-ssm  the new value was already written to SSM by an admin (the node
+#               instance role may only READ parameters - least privilege), e.g.:
+#                 laptop: aws ssm put-parameter --overwrite --type SecureString \
+#                           --name /<prefix>/db/app_rw_password --value "$(python3 scripts/gen_password.py)"
+#                 server: ops/rotate-secret.sh --from-ssm app_rw
 # Exit codes: 0 ok, 1 failure, 2 usage error.
 set -euo pipefail
 # shellcheck source=ops/lib.sh
 . "$(dirname "$0")/lib.sh"
 
-usage() { sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-2}"; }
+usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-2}"; }
+from_ssm=0
+if [[ "${1:-}" == --from-ssm ]]; then from_ssm=1; shift; fi
 what="${1:-}"
 case "$what" in
   app_rw|app_ro|admin) param="$SSM_PATH/db/${what}_password" ;;
@@ -20,11 +27,15 @@ case "$what" in
 esac
 need aws kubectl python3
 
-min_len="$(kubectl -n "$NS" get cm "$PREFIX-app-config" -o jsonpath='{.data.PASSWORD_MIN_LENGTH}')"
-new="$(python3 "$REPO_DIR/scripts/gen_password.py" --min-length "${min_len:-16}")"
-
-log "1/5 writing a new value to SSM $param"
-aws ssm put-parameter --name "$param" --type SecureString --overwrite --value "$new" >/dev/null
+if (( from_ssm )); then
+  log "1/5 reading the new value an admin wrote to SSM $param"
+  new="$(aws ssm get-parameter --with-decryption --name "$param" --query Parameter.Value --output text)"
+else
+  min_len="$(kubectl -n "$NS" get cm "$PREFIX-app-config" -o jsonpath='{.data.PASSWORD_MIN_LENGTH}')"
+  new="$(python3 "$REPO_DIR/scripts/gen_password.py" --min-length "${min_len:-16}")"
+  log "1/5 writing a new value to SSM $param"
+  aws ssm put-parameter --name "$param" --type SecureString --overwrite --value "$new" >/dev/null
+fi
 
 if [[ "$what" == app_* || "$what" == admin ]]; then
   engine="$(db_engine)"
