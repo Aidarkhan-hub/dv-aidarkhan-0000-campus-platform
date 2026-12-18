@@ -7,6 +7,17 @@ which publishes the matching section below as a GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+### Changed
+- Applied the personal variant from the instructor: prefix dv-aidarkhan-doyanbay-1102,
+  VPC 10.118.0.0/16, MySQL 8.4 + ClickHouse, k3s-1-node (+ private data agent),
+  password policy 14 / no symbol, HPA 50 %, alerts 3 % / 500 ms, backups 41 1 * * * kept 7 days.
+- Platform rebuilt from zero with Terraform for the new variant; data agent is c7i-flex.large.
+### Fixed
+- ClickHouse runs as non-root with a read-only root filesystem (IaC gate).
+- App decodes the percent-encoded ClickHouse password from CLICKHOUSE_URL.
+- ops/rotate-secret.sh --from-ssm: rotation works with a read-only node role.
+
 ## [1.0.0] - 2026-12-xx
 ### Added
 - README with the architecture diagram, deploy-from-zero, rollback and troubleshooting.

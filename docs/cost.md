@@ -8,7 +8,7 @@ an m7i-flex.large (see PR #13). **Re-check them in the AWS Pricing Calculator**
 | Item | Qty | Approx. $/month (24×7) |
 |---|---|---|
 | EC2 m7i-flex.large (k3s server, Free-plan eligible, 8 GiB) | 1 | ~82 (covered by Free-plan credits) |
-| EC2 t3.small (k3s agent) | 1 | ~17.5 |
+| EC2 c7i-flex.large (private data agent: MySQL + ClickHouse) | 1 | ~78 |
 | EBS gp3 30 GB root volumes | 2 | ~5.7 |
 | Public IPv4 address (Elastic IP) | 1 | ~3.7 |
 | S3 (backups + files, < 1 GB) | 2 buckets | < 0.1 |
