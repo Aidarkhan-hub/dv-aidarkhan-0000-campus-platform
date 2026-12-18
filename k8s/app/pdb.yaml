@@ -2,11 +2,11 @@
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: dv-aidarkhan-0000-app
-  namespace: dv-aidarkhan-0000
+  name: dv-aidarkhan-doyanbay-1102-app
+  namespace: dv-aidarkhan-doyanbay-1102
 spec:
   minAvailable: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: campus-app
-      app.kubernetes.io/instance: dv-aidarkhan-0000
+      app.kubernetes.io/instance: dv-aidarkhan-doyanbay-1102

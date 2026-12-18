@@ -22,7 +22,7 @@ RDS (not allowed), Secrets Manager ($0.40/secret).
 
 How the bill stays low:
 
-- Budget `dv-aidarkhan-0000-monthly` with e-mail alerts at 50/80/100 %
+- Budget `dv-aidarkhan-doyanbay-1102-monthly` with e-mail alerts at 50/80/100 %
   (`infra/terraform/budget.tf`), plus Free Tier usage alerts in Billing preferences.
 - Work in sessions: `terraform apply` → work → `terraform destroy`. Because everything is
   code, the platform comes back in about 10 minutes (the last deployed tag is redeployed automatically).
@@ -32,5 +32,5 @@ How the bill stays low:
 | When | What | Proof |
 |---|---|---|
 | _date_ | `terraform destroy` (all resources) | _paste the "Destroy complete! Resources: N destroyed." line_ |
-| _date_ | state bucket `dv-aidarkhan-0000-tfstate` emptied and deleted | `aws s3 rb s3://dv-aidarkhan-0000-tfstate --force` |
-| _date_ | SSM parameters gone (Terraform), CloudWatch log groups (if any) | `aws ssm get-parameters-by-path --path /dv-aidarkhan-0000` → empty |
+| _date_ | state bucket `dv-aidarkhan-doyanbay-1102-tfstate` emptied and deleted | `aws s3 rb s3://dv-aidarkhan-doyanbay-1102-tfstate --force` |
+| _date_ | SSM parameters gone (Terraform), CloudWatch log groups (if any) | `aws ssm get-parameters-by-path --path /dv-aidarkhan-doyanbay-1102` → empty |

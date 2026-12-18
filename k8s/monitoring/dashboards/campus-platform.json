@@ -1,8 +1,8 @@
 {
-  "title": "dv-aidarkhan-0000 - campus platform",
-  "uid": "dv-aidarkhan-0000-campus",
+  "title": "dv-aidarkhan-doyanbay-1102 - campus platform",
+  "uid": "dv-aidarkhan-doyanbay-1102-campus",
   "tags": [
-    "dv-aidarkhan-0000",
+    "dv-aidarkhan-doyanbay-1102",
     "campus"
   ],
   "timezone": "utc",
@@ -90,7 +90,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(kube_deployment_status_replicas_available{namespace=\"dv-aidarkhan-0000\",deployment=\"dv-aidarkhan-0000-app\"})"
+          "expr": "sum(kube_deployment_status_replicas_available{namespace=\"dv-aidarkhan-doyanbay-1102\",deployment=\"dv-aidarkhan-doyanbay-1102-app\"})"
         }
       ]
     },
@@ -156,7 +156,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(pg_up{namespace=\"dv-aidarkhan-0000\"})"
+          "expr": "max(mysql_up{namespace=\"dv-aidarkhan-doyanbay-1102\"})"
         }
       ]
     },
@@ -222,14 +222,14 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(db_up{namespace=\"dv-aidarkhan-0000\"})"
+          "expr": "min(db_up{namespace=\"dv-aidarkhan-doyanbay-1102\"})"
         }
       ]
     },
     {
       "id": 5,
       "type": "stat",
-      "title": "Book records",
+      "title": "Startup records",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -275,7 +275,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(items_total{namespace=\"dv-aidarkhan-0000\"})"
+          "expr": "max(items_total{namespace=\"dv-aidarkhan-doyanbay-1102\"})"
         }
       ]
     },
@@ -382,7 +382,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count by (image) (kube_pod_container_info{namespace=\"dv-aidarkhan-0000\",container=\"app\"})",
+          "expr": "count by (image) (kube_pod_container_info{namespace=\"dv-aidarkhan-doyanbay-1102\",container=\"app\"})",
           "legendFormat": "{{image}}"
         }
       ]
@@ -436,7 +436,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (route) (rate(http_requests_total{namespace=\"dv-aidarkhan-0000\",route!=\"/metrics\"}[1m]))",
+          "expr": "sum by (route) (rate(http_requests_total{namespace=\"dv-aidarkhan-doyanbay-1102\",route!=\"/metrics\"}[1m]))",
           "legendFormat": "{{route}}"
         }
       ]
@@ -444,7 +444,7 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "5xx error rate (%) - alert > 2%",
+      "title": "5xx error rate (%) - alert > 3%",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -467,7 +467,7 @@
               },
               {
                 "color": "red",
-                "value": 2
+                "value": 3
               }
             ]
           },
@@ -495,7 +495,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * sum(rate(http_requests_total{namespace=\"dv-aidarkhan-0000\",status=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total{namespace=\"dv-aidarkhan-0000\"}[5m])), 0.0001)",
+          "expr": "100 * sum(rate(http_requests_total{namespace=\"dv-aidarkhan-doyanbay-1102\",status=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total{namespace=\"dv-aidarkhan-doyanbay-1102\"}[5m])), 0.0001)",
           "legendFormat": "5xx %"
         }
       ]
@@ -554,7 +554,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"dv-aidarkhan-0000\",route!=\"/metrics\"}[5m])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"dv-aidarkhan-doyanbay-1102\",route!=\"/metrics\"}[5m])))",
           "legendFormat": "p50"
         },
         {
@@ -563,7 +563,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"dv-aidarkhan-0000\",route!=\"/metrics\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"dv-aidarkhan-doyanbay-1102\",route!=\"/metrics\"}[5m])))",
           "legendFormat": "p95"
         },
         {
@@ -572,7 +572,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"dv-aidarkhan-0000\",route!=\"/metrics\"}[5m])))",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"dv-aidarkhan-doyanbay-1102\",route!=\"/metrics\"}[5m])))",
           "legendFormat": "p99"
         }
       ]
@@ -613,7 +613,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (status) (rate(http_requests_total{namespace=\"dv-aidarkhan-0000\",route!=\"/metrics\"}[1m]))",
+          "expr": "sum by (status) (rate(http_requests_total{namespace=\"dv-aidarkhan-doyanbay-1102\",route!=\"/metrics\"}[1m]))",
           "legendFormat": "{{status}}"
         }
       ]
@@ -654,7 +654,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (pod) (rate(http_requests_total{namespace=\"dv-aidarkhan-0000\",route!=\"/metrics\"}[1m]))",
+          "expr": "sum by (pod) (rate(http_requests_total{namespace=\"dv-aidarkhan-doyanbay-1102\",route!=\"/metrics\"}[1m]))",
           "legendFormat": "{{pod}}"
         }
       ]
@@ -675,7 +675,7 @@
     {
       "id": 15,
       "type": "timeseries",
-      "title": "Pod CPU (cores) vs HPA target 60% of request",
+      "title": "Pod CPU (cores) vs HPA target 50% of request",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -708,7 +708,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"dv-aidarkhan-0000\",container!=\"\",container!=\"POD\"}[2m]))",
+          "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"dv-aidarkhan-doyanbay-1102\",container!=\"\",container!=\"POD\"}[2m]))",
           "legendFormat": "{{pod}}"
         }
       ]
@@ -749,7 +749,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"dv-aidarkhan-0000\",container!=\"\",container!=\"POD\"})",
+          "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"dv-aidarkhan-doyanbay-1102\",container!=\"\",container!=\"POD\"})",
           "legendFormat": "{{pod}}"
         }
       ]
@@ -790,7 +790,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"dv-aidarkhan-0000\"}[15m]))",
+          "expr": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"dv-aidarkhan-doyanbay-1102\"}[15m]))",
           "legendFormat": "restarts {{pod}}"
         },
         {
@@ -799,7 +799,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "kube_horizontalpodautoscaler_status_current_replicas{namespace=\"dv-aidarkhan-0000\"}",
+          "expr": "kube_horizontalpodautoscaler_status_current_replicas{namespace=\"dv-aidarkhan-doyanbay-1102\"}",
           "legendFormat": "HPA current"
         },
         {
@@ -808,7 +808,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "kube_horizontalpodautoscaler_status_desired_replicas{namespace=\"dv-aidarkhan-0000\"}",
+          "expr": "kube_horizontalpodautoscaler_status_desired_replicas{namespace=\"dv-aidarkhan-doyanbay-1102\"}",
           "legendFormat": "HPA desired"
         }
       ]
@@ -970,7 +970,7 @@
     {
       "id": 22,
       "type": "row",
-      "title": "Database (postgresql)",
+      "title": "Database (mysql)",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -1016,7 +1016,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(pg_up{namespace=\"dv-aidarkhan-0000\"})",
+          "expr": "max(mysql_up{namespace=\"dv-aidarkhan-doyanbay-1102\"})",
           "legendFormat": "exporter"
         },
         {
@@ -1025,7 +1025,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min(db_up{namespace=\"dv-aidarkhan-0000\"})",
+          "expr": "min(db_up{namespace=\"dv-aidarkhan-doyanbay-1102\"})",
           "legendFormat": "app"
         }
       ]
@@ -1066,7 +1066,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(pg_stat_database_numbackends{namespace=\"dv-aidarkhan-0000\", datname=\"campus\"})",
+          "expr": "sum(mysql_global_status_threads_connected{namespace=\"dv-aidarkhan-doyanbay-1102\"})",
           "legendFormat": "connections"
         }
       ]
@@ -1125,7 +1125,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(time() - kube_cronjob_status_last_successful_time{namespace=\"dv-aidarkhan-0000\",cronjob=\"dv-aidarkhan-0000-db-backup\"}) / 3600",
+          "expr": "(time() - kube_cronjob_status_last_successful_time{namespace=\"dv-aidarkhan-doyanbay-1102\",cronjob=\"dv-aidarkhan-doyanbay-1102-db-backup\"}) / 3600",
           "legendFormat": "hours"
         }
       ]
@@ -1169,16 +1169,16 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{namespace=\"dv-aidarkhan-0000\", container=\"app\"} |= \"$request_id\" | json"
+          "expr": "{namespace=\"dv-aidarkhan-doyanbay-1102\", container=\"app\"} |= \"$request_id\" | json"
         }
       ]
     },
     {
       "id": 99,
       "type": "table",
-      "title": "Latest Book records - SQL as app_ro (read-only role)",
+      "title": "Latest Startup records - SQL as app_ro (read-only role)",
       "datasource": {
-        "type": "grafana-postgresql-datasource",
+        "type": "mysql",
         "uid": "campus-db"
       },
       "gridPos": {
@@ -1191,7 +1191,7 @@
         {
           "refId": "A",
           "datasource": {
-            "type": "grafana-postgresql-datasource",
+            "type": "mysql",
             "uid": "campus-db"
           },
           "format": "table",

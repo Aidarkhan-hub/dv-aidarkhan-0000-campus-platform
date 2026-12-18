@@ -1,7 +1,7 @@
 # Library books — campus platform in production
 
 **CSS4003 DevOps 2 final project, "My Service in Production"** — Aidarkhan
-(`dv-aidarkhan-0000`, AWS track).
+(`dv-aidarkhan-doyanbay-1102`, AWS track).
 
 > ⚠️ The values in [`variant.env`](variant.env) are placeholders until the
 > instructor's variant is filled in. Every place that depends on the variant is
@@ -17,7 +17,7 @@ CI/CD with security gates.
 | | |
 |---|---|
 | App | `http://<public_ip>/` (`terraform output app_url`) |
-| Grafana | `http://<public_ip>/grafana/` → dashboard **dv-aidarkhan-0000 - campus platform** |
+| Grafana | `http://<public_ip>/grafana/` → dashboard **dv-aidarkhan-doyanbay-1102 - campus platform** |
 | Demo video | _link here_ |
 | Report | [docs/REPORT.md](docs/REPORT.md) |
 
@@ -95,7 +95,7 @@ scripts/create-state-bucket.sh
 # 2. infrastructure
 cd infra/terraform
 cp terraform.tfvars.example terraform.tfvars      # your e-mail for the budget; not committed
-terraform init -backend-config="bucket=dv-aidarkhan-0000-tfstate" -backend-config="region=eu-central-1"
+terraform init -backend-config="bucket=dv-aidarkhan-doyanbay-1102-tfstate" -backend-config="region=eu-central-1"
 terraform apply
 cd ../..
 
@@ -130,7 +130,7 @@ sudo -i            # KUBECONFIG is preset; kubectl works
 | Health check | `ops/healthcheck.sh -k http://127.0.0.1` (laptop: `ops/healthcheck.sh http://<ip>`) |
 | Deploy a tag | `ops/deploy.sh v1.2.0` (normally done by CI) |
 | **Rollback** | `ops/rollback.sh` (= `rollout undo`) or `ops/rollback.sh v1.1.0`, or **Actions → rollback → Run workflow** |
-| Backup now | `kubectl -n dv-aidarkhan-0000 create job --from=cronjob/dv-aidarkhan-0000-db-backup manual-$(date +%s)` |
+| Backup now | `kubectl -n dv-aidarkhan-doyanbay-1102 create job --from=cronjob/dv-aidarkhan-doyanbay-1102-db-backup manual-$(date +%s)` |
 | Restore | `/opt/platform/ops/restore.sh latest` |
 | Prove DB least privilege + policy | `/opt/platform/ops/db-privileges-check.sh` |
 | Rotate a secret | `/opt/platform/ops/rotate-secret.sh app_rw` |
@@ -148,12 +148,12 @@ ops/healthcheck.sh http://<ip>                       # which endpoint fails? /he
 curl -sv http://<ip>/readyz                           # {"checks":{"db":false}} → database side
 # on the server (aws ssm start-session …; sudo -i)
 kubectl get nodes -o wide                              # NotReady node? → systemctl status k3s / k3s-agent
-kubectl -n dv-aidarkhan-0000 get pods -o wide          # CrashLoopBackOff / ImagePullBackOff / Pending
-kubectl -n dv-aidarkhan-0000 describe pod <pod>        # events: probes, pull errors, scheduling
-kubectl -n dv-aidarkhan-0000 logs deploy/dv-aidarkhan-0000-app --tail=100
-kubectl -n dv-aidarkhan-0000 logs dv-aidarkhan-0000-db-0 -c postgres --tail=100
-kubectl -n dv-aidarkhan-0000 get externalsecret        # SecretSynced=False → SSM / IAM problem
-kubectl -n dv-aidarkhan-0000 get events --sort-by=.lastTimestamp | tail -20
+kubectl -n dv-aidarkhan-doyanbay-1102 get pods -o wide          # CrashLoopBackOff / ImagePullBackOff / Pending
+kubectl -n dv-aidarkhan-doyanbay-1102 describe pod <pod>        # events: probes, pull errors, scheduling
+kubectl -n dv-aidarkhan-doyanbay-1102 logs deploy/dv-aidarkhan-doyanbay-1102-app --tail=100
+kubectl -n dv-aidarkhan-doyanbay-1102 logs dv-aidarkhan-doyanbay-1102-db-0 -c postgres --tail=100
+kubectl -n dv-aidarkhan-doyanbay-1102 get externalsecret        # SecretSynced=False → SSM / IAM problem
+kubectl -n dv-aidarkhan-doyanbay-1102 get events --sort-by=.lastTimestamp | tail -20
 ss -tlnp | grep -E ':80|:443|:6443'                    # is Traefik / the API listening?
 journalctl -u k3s --since "15 min ago" | tail -50      # k3s itself (agent: -u k3s-agent)
 journalctl -u platform-ecr-refresh --since today       # ImagePullBackOff → ECR token refresh

@@ -4,16 +4,16 @@
 apiVersion: helm.cattle.io/v1
 kind: HelmChart
 metadata:
-  name: dv-aidarkhan-0000-kps
+  name: dv-aidarkhan-doyanbay-1102-kps
   namespace: kube-system
 spec:
   repo: https://prometheus-community.github.io/helm-charts
   chart: kube-prometheus-stack
   version: 96.2.2
-  targetNamespace: dv-aidarkhan-0000-monitoring
+  targetNamespace: dv-aidarkhan-doyanbay-1102-monitoring
   createNamespace: true
   valuesContent: |-
-    fullnameOverride: dv-aidarkhan-0000-kps
+    fullnameOverride: dv-aidarkhan-doyanbay-1102-kps
     defaultRules:
       create: false            # our own rules: k8s/monitoring/alert-rules.yaml
     kubeEtcd: {enabled: false}
@@ -47,18 +47,18 @@ spec:
         requests: {cpu: 20m, memory: 64Mi}
         limits: {memory: 192Mi}
     kube-state-metrics:
-      fullnameOverride: dv-aidarkhan-0000-ksm
+      fullnameOverride: dv-aidarkhan-doyanbay-1102-ksm
     prometheus-node-exporter:
-      fullnameOverride: dv-aidarkhan-0000-node-exporter
+      fullnameOverride: dv-aidarkhan-doyanbay-1102-node-exporter
     grafana:
-      fullnameOverride: dv-aidarkhan-0000-grafana
+      fullnameOverride: dv-aidarkhan-doyanbay-1102-grafana
       serviceMonitor:
         path: /grafana/metrics   # Grafana serves everything under /grafana (serve_from_sub_path)
       admin:
-        existingSecret: dv-aidarkhan-0000-grafana-secrets
+        existingSecret: dv-aidarkhan-doyanbay-1102-grafana-secrets
         userKey: admin-user
         passwordKey: admin-password
-      envFromSecret: dv-aidarkhan-0000-grafana-secrets   # DB_RO_PASSWORD for the app_ro datasource
+      envFromSecret: dv-aidarkhan-doyanbay-1102-grafana-secrets   # DB_RO_PASSWORD for the app_ro datasource
       grafana.ini:
         server:
           root_url: "%(protocol)s://%(domain)s/grafana/"
@@ -87,12 +87,12 @@ spec:
           uid: loki
           type: loki
           access: proxy
-          url: http://dv-aidarkhan-0000-loki.dv-aidarkhan-0000-logging.svc.cluster.local:3100
+          url: http://dv-aidarkhan-doyanbay-1102-loki.dv-aidarkhan-doyanbay-1102-logging.svc.cluster.local:3100
         - name: campus-db (app_ro)
           uid: campus-db
-          type: grafana-postgresql-datasource
+          type: mysql
           access: proxy
-          url: dv-aidarkhan-0000-db.dv-aidarkhan-0000.svc.cluster.local:5432
+          url: dv-aidarkhan-doyanbay-1102-db.dv-aidarkhan-doyanbay-1102.svc.cluster.local:3306
           user: app_ro               # read-only role, as the assignment requires
           jsonData:
             database: campus

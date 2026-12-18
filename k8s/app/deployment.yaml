@@ -2,11 +2,11 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: dv-aidarkhan-0000-app
-  namespace: dv-aidarkhan-0000
+  name: dv-aidarkhan-doyanbay-1102-app
+  namespace: dv-aidarkhan-doyanbay-1102
   labels: &labels
     app.kubernetes.io/name: campus-app
-    app.kubernetes.io/instance: dv-aidarkhan-0000
+    app.kubernetes.io/instance: dv-aidarkhan-doyanbay-1102
     app.kubernetes.io/component: api
 spec:
   replicas: 2
@@ -20,15 +20,15 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: campus-app
-      app.kubernetes.io/instance: dv-aidarkhan-0000
+      app.kubernetes.io/instance: dv-aidarkhan-doyanbay-1102
   template:
     metadata:
       labels: *labels
     spec:
-      serviceAccountName: dv-aidarkhan-0000-app
+      serviceAccountName: dv-aidarkhan-doyanbay-1102-app
       automountServiceAccountToken: false
       imagePullSecrets:
-        - name: dv-aidarkhan-0000-ecr-pull
+        - name: dv-aidarkhan-doyanbay-1102-ecr-pull
       terminationGracePeriodSeconds: 30
       securityContext:
         runAsNonRoot: true
@@ -53,7 +53,7 @@ spec:
               containerPort: 8000
           envFrom:
             - configMapRef:
-                name: dv-aidarkhan-0000-app-config
+                name: dv-aidarkhan-doyanbay-1102-app-config
           env:
             - name: SECRET_KEY_FILE
               value: /run/secrets/app/SECRET_KEY
@@ -62,7 +62,7 @@ spec:
             - name: CLICKHOUSE_URL
               valueFrom:
                 secretKeyRef:
-                  name: dv-aidarkhan-0000-clickhouse-secrets
+                  name: dv-aidarkhan-doyanbay-1102-clickhouse-secrets
                   key: CLICKHOUSE_URL
                   optional: true # only exists when clickhouse_required = yes
           volumeMounts:
@@ -111,7 +111,7 @@ spec:
       volumes:
         - name: app-secrets
           secret:
-            secretName: dv-aidarkhan-0000-app-secrets
+            secretName: dv-aidarkhan-doyanbay-1102-app-secrets
             defaultMode: 0400
         - name: tmp
           emptyDir:

@@ -4,16 +4,16 @@
 apiVersion: helm.cattle.io/v1
 kind: HelmChart
 metadata:
-  name: dv-aidarkhan-0000-alloy
+  name: dv-aidarkhan-doyanbay-1102-alloy
   namespace: kube-system
 spec:
   repo: https://grafana.github.io/helm-charts
   chart: alloy
   version: 1.17.0
-  targetNamespace: dv-aidarkhan-0000-logging
+  targetNamespace: dv-aidarkhan-doyanbay-1102-logging
   createNamespace: true
   valuesContent: |-
-    fullnameOverride: dv-aidarkhan-0000-alloy
+    fullnameOverride: dv-aidarkhan-doyanbay-1102-alloy
     controller:
       type: deployment
       replicas: 1
@@ -64,6 +64,6 @@ spec:
           }
           loki.write "default" {
             endpoint {
-              url = "http://dv-aidarkhan-0000-loki.dv-aidarkhan-0000-logging.svc.cluster.local:3100/loki/api/v1/push"
+              url = "http://dv-aidarkhan-doyanbay-1102-loki.dv-aidarkhan-doyanbay-1102-logging.svc.cluster.local:3100/loki/api/v1/push"
             }
           }

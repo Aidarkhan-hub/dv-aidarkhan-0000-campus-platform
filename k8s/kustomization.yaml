@@ -7,9 +7,10 @@ resources:
   - namespaces
   - secrets
   - app
-  - db-postgresql
+  - db-mysql
   - monitoring
+  - clickhouse
 images:
   - name: campus-app
-    newName: dv-aidarkhan-0000-campus-app
+    newName: dv-aidarkhan-doyanbay-1102-campus-app
     newTag: bootstrap

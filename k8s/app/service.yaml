@@ -2,16 +2,16 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: dv-aidarkhan-0000-app
-  namespace: dv-aidarkhan-0000
+  name: dv-aidarkhan-doyanbay-1102-app
+  namespace: dv-aidarkhan-doyanbay-1102
   labels:
     app.kubernetes.io/name: campus-app
-    app.kubernetes.io/instance: dv-aidarkhan-0000
+    app.kubernetes.io/instance: dv-aidarkhan-doyanbay-1102
 spec:
   type: ClusterIP
   selector:
     app.kubernetes.io/name: campus-app
-    app.kubernetes.io/instance: dv-aidarkhan-0000
+    app.kubernetes.io/instance: dv-aidarkhan-doyanbay-1102
   ports:
     - name: http
       port: 80

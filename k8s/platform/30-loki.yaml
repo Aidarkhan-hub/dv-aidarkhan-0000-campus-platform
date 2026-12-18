@@ -4,16 +4,16 @@
 apiVersion: helm.cattle.io/v1
 kind: HelmChart
 metadata:
-  name: dv-aidarkhan-0000-loki
+  name: dv-aidarkhan-doyanbay-1102-loki
   namespace: kube-system
 spec:
   repo: https://grafana.github.io/helm-charts
   chart: loki
   version: 7.7.0
-  targetNamespace: dv-aidarkhan-0000-logging
+  targetNamespace: dv-aidarkhan-doyanbay-1102-logging
   createNamespace: true
   valuesContent: |-
-    fullnameOverride: dv-aidarkhan-0000-loki
+    fullnameOverride: dv-aidarkhan-doyanbay-1102-loki
     deploymentMode: SingleBinary
     loki:
       auth_enabled: false
