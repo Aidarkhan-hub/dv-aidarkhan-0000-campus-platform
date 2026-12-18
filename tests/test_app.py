@@ -116,3 +116,12 @@ def test_item_noun_on_home(tmp_path, monkeypatch):
     with TestClient(create_app()) as c:
         assert "Book" in c.get("/").text
         assert c.get("/info").json()["item_noun"] == "Book"
+
+
+def test_clickhouse_url_password_is_decoded():
+    from app.analytics import _client_args
+
+    args = _client_args("clickhouse://analytics:p%2Ba%40ss%2Fw0rd@ch.ns.svc:8123/campus")
+    assert args["password"] == "p+a@ss/w0rd"
+    assert args["username"] == "analytics"
+    assert (args["host"], args["port"], args["database"]) == ("ch.ns.svc", 8123, "campus")
